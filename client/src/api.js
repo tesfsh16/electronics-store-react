@@ -120,6 +120,11 @@ export function updateOrderStatus(id, status) {
   });
 }
 
+// Admin stats
+export function fetchAdminStats() {
+  return request("/api/admin/stats");
+}
+
 // ─── Payments ─────────────────────────────────────────────────────────────────
 
 export function initializeChapaPayment(orderId) {

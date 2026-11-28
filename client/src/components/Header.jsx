@@ -37,16 +37,13 @@ function Header() {
             </Link>
             {isAdmin && (
               <>
-                <Link
-                  to="/admin/products"
-                  className="hover:text-gray-300"
-                >
+                <Link to="/admin" className="hover:text-gray-300">
+                  Dashboard
+                </Link>
+                <Link to="/admin/products" className="hover:text-gray-300">
                   Products
                 </Link>
-                <Link
-                  to="/admin/orders"
-                  className="hover:text-gray-300"
-                >
+                <Link to="/admin/orders" className="hover:text-gray-300">
                   Orders
                 </Link>
               </>

@@ -16,12 +16,16 @@ import MyOrders from "./pages/MyOrders";
 import ProductDetails from "./pages/ProductDetails";
 import AdminProducts from "./pages/AdminProducts";
 import AdminOrders from "./pages/AdminOrders";
+import AdminDashboard from "./pages/AdminDashboard";
+
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <ScrollToTop />
           <Header />
 
           <main className="min-h-screen bg-gray-50">
@@ -73,6 +77,14 @@ function App() {
                 element={
                   <AdminRoute>
                     <AdminOrders />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminDashboard />
                   </AdminRoute>
                 }
               />

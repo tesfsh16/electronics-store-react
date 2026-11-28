@@ -19,8 +19,8 @@ function Checkout() {
     address: "",
   });
 
-  // "cod" = Cash on Delivery, "chapa" = pay online
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  // "chapa" = pay online (default), "cod" = Cash on Delivery
+  const [paymentMethod, setPaymentMethod] = useState("chapa");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -188,21 +188,6 @@ function Checkout() {
               <input
                 type="radio"
                 name="paymentMethod"
-                value="cod"
-                checked={paymentMethod === "cod"}
-                onChange={() => setPaymentMethod("cod")}
-                className="w-4 h-4"
-              />
-              <div>
-                <p className="font-medium">💵 Cash on Delivery</p>
-                <p className="text-sm text-gray-500">Pay when you receive</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 p-3 border rounded cursor-pointer hover:bg-gray-50">
-              <input
-                type="radio"
-                name="paymentMethod"
                 value="chapa"
                 checked={paymentMethod === "chapa"}
                 onChange={() => setPaymentMethod("chapa")}
@@ -214,6 +199,21 @@ function Checkout() {
                   Pay online via Chapa — supports all Ethiopian banks and
                   Telebirr
                 </p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3 border rounded cursor-pointer hover:bg-gray-50">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cod"
+                checked={paymentMethod === "cod"}
+                onChange={() => setPaymentMethod("cod")}
+                className="w-4 h-4"
+              />
+              <div>
+                <p className="font-medium">💵 Cash on Delivery</p>
+                <p className="text-sm text-gray-500">Pay when you receive</p>
               </div>
             </label>
           </section>

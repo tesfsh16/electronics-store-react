@@ -21,6 +21,17 @@ router.post("/register", async (req, res) => {
     return res.status(400).json({ message: "All fields are required" });
   }
 
+  // Email format check
+  const emailRegex = /^\S+@\S+\.\S+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: "Please enter a valid email address" });
+  }
+
+  // Password strength check
+  if (password.length < 8) {
+    return res.status(400).json({ message: "Password must be at least 8 characters" });
+  }
+
   const existing = await User.findOne({ email });
   if (existing) {
     return res.status(400).json({ message: "Email is already registered" });
