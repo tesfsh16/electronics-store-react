@@ -91,7 +91,11 @@ function Signup() {
 
         <p className="text-sm mt-4 text-center">
           Already have an account?{" "}
-          <Link to="/login" className="text-blue-600">
+          <Link
+            to="/login"
+            state={{ from: location.state?.from }}
+            className="text-blue-600"
+          >
             Login
           </Link>
         </p>
