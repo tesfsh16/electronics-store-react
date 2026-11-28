@@ -63,6 +63,13 @@ export function getMe() {
   return request("/api/auth/me");
 }
 
+export function updateProfile(data) {
+  return request("/api/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
 // ─── Products ─────────────────────────────────────────────────────────────────
 
 export function fetchProducts() {

@@ -46,12 +46,19 @@ export function AuthProvider({ children }) {
     setCurrentUser(null);
   }
 
+  // After a profile update, sync the new data into state
+  // so the header and other components show the updated name immediately
+  function updateUser(updatedData) {
+    setCurrentUser((prev) => ({ ...prev, ...updatedData }));
+  }
+
   const value = {
     currentUser,
     isAdmin: currentUser?.role === "admin",
     login,
     register,
     logout,
+    updateUser,
     loading,
   };
 

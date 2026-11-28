@@ -81,6 +81,62 @@ router.get("/me", protect, async (req, res) => {
     name: req.user.name,
     email: req.user.email,
     role: req.user.role,
+    createdAt: req.user.createdAt,
+  });
+});
+
+// PUT /api/auth/profile
+// Update name and/or password
+router.put("/profile", protect, async (req, res) => {
+  const { name, currentPassword, newPassword } = req.body;
+
+  // Load the user WITH the password field (it's hidden by default)
+  const user = await User.findById(req.user._id).select("+password");
+
+  // Update name if provided
+  if (name && name.trim()) {
+    user.name = name.trim();
+  }
+
+  // Change password if provided
+  if (newPassword) {
+    // Must provide current password to prove it's really them
+    if (!currentPassword) {
+      return res
+        .status(400)
+        .json({ message: "Current password is required to set a new one" });
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      return res
+        .status(400)
+        .json({ message: "Current password is incorrect" });
+    }
+
+    if (newPassword.length < 8) {
+      return res
+        .status(400)
+        .json({ message: "New password must be at least 8 characters" });
+    }
+
+    if (newPassword === currentPassword) {
+      return res
+        .status(400)
+        .json({ message: "New password must be different from current password" });
+    }
+
+    user.password = newPassword;
+  }
+
+  const updated = await user.save();
+
+  res.json({
+    _id: updated._id,
+    name: updated.name,
+    email: updated.email,
+    role: updated.role,
+    createdAt: updated.createdAt,
   });
 });
 

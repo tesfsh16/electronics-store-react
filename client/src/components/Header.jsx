@@ -48,12 +48,21 @@ function Header() {
                 </Link>
               </>
             )}
+            <Link
+              to="/profile"
+              className="hover:text-gray-300 flex items-center gap-1"
+            >
+              <span className="w-7 h-7 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center font-bold">
+                {currentUser.name?.[0]?.toUpperCase()}
+              </span>
+              <span className="hidden md:inline">{currentUser.name}</span>
+            </Link>
             <button
               type="button"
               onClick={logout}
               className="hover:text-gray-300"
             >
-              Logout ({currentUser.name})
+              Logout
             </button>
           </>
         )}
