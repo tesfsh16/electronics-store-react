@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Signup() {
@@ -11,6 +11,9 @@ function Signup() {
 
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // If the user was sent here from a protected page, go back after signup
+  const from = location.state?.from?.pathname || "/";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,7 +36,7 @@ function Signup() {
 
     try {
       await register(name, email, password);
-      navigate("/");
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
