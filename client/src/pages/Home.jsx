@@ -5,6 +5,7 @@ import useProducts from "../hooks/useProducts";
 function Home() {
   const [searchItem, setSearchItem] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("default"); // default, price-asc, price-desc
   const { products, loading, error } = useProducts();
 
   const categories = useMemo(() => {
@@ -13,7 +14,7 @@ function Home() {
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
+    let filtered = products.filter((product) => {
       const matchesSearch = product.name
         .toLowerCase()
         .includes(searchItem.toLowerCase());
@@ -21,18 +22,38 @@ function Home() {
         selectedCategory === "All" || product.category === selectedCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [products, searchItem, selectedCategory]);
+
+    // Sort by price if selected
+    if (sortBy === "price-asc") {
+      filtered = [...filtered].sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc") {
+      filtered = [...filtered].sort((a, b) => b.price - a.price);
+    }
+
+    return filtered;
+  }, [products, searchItem, selectedCategory, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Search */}
-      <input
-        type="text"
-        placeholder="Search products..."
-        value={searchItem}
-        onChange={(e) => setSearchItem(e.target.value)}
-        className="w-full md:w-1/2 p-2 border rounded"
-      />
+      {/* Search and Sort row */}
+      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center mb-4">
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={searchItem}
+          onChange={(e) => setSearchItem(e.target.value)}
+          className="w-full md:w-1/2 p-2 border rounded"
+        />
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="p-2 border rounded bg-white"
+        >
+          <option value="default">Sort by: Default</option>
+          <option value="price-asc">Sort by: Price (Low to High)</option>
+          <option value="price-desc">Sort by: Price (High to Low)</option>
+        </select>
+      </div>
 
       {/* Category filter buttons */}
       <div className="flex gap-4 mt-4 flex-wrap">

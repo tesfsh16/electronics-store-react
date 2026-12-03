@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   fetchProducts,
   createProduct,
   updateProduct,
   deleteProduct,
+  uploadImage,
 } from "../api";
 
 const emptyForm = {
@@ -12,6 +13,7 @@ const emptyForm = {
   price: "",
   stock: "",
   image: "",
+  imagePreview: undefined,
   description: "",
 };
 
@@ -22,6 +24,8 @@ function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
 
   // Load products from our backend on page open
   useEffect(() => {
@@ -54,9 +58,12 @@ function AdminProducts() {
       price: product.price ?? "",
       stock: product.stock ?? "",
       image: product.image || "",
+      imagePreview: undefined,
       description: product.description || "",
     });
     setEditingId(product._id);
+    // Clear any pending file selection
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleDelete = async (id) => {
@@ -68,6 +75,47 @@ function AdminProducts() {
       setProducts((prev) => prev.filter((p) => p._id !== id));
     } catch {
       setError("Could not delete product.");
+    }
+  };
+
+  const handleFileSelect = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Show preview using FileReader
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setForm((prev) => ({ ...prev, imagePreview: reader.result }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadImage = async () => {
+    const file = fileInputRef.current?.files?.[0];
+    if (!file) {
+      setError("Please select an image file first.");
+      return;
+    }
+
+    setUploading(true);
+    setError("");
+
+    try {
+      const result = await uploadImage(file);
+      // Set the uploaded image URL in the form
+      setForm((prev) => ({
+        ...prev,
+        image: result.url,
+        imagePreview: undefined,
+      }));
+      // Clear the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (err) {
+      setError(err.message || "Failed to upload image.");
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -164,13 +212,66 @@ function AdminProducts() {
           placeholder="Stock quantity"
           className="border rounded p-2"
         />
-        <input
-          name="image"
-          value={form.image}
-          onChange={handleChange}
-          placeholder="Image URL"
-          className="border rounded p-2 md:col-span-2"
-        />
+        {/* Image — upload a file OR paste a URL */}
+        <div className="md:col-span-2 border rounded p-3 bg-gray-50">
+          <p className="text-sm font-medium text-gray-700 mb-2">
+            Product Image
+          </p>
+
+          {/* Option 1: upload a file from your computer */}
+          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center mb-3">
+            <input
+              type="file"
+              accept="image/*"
+              ref={fileInputRef}
+              onChange={handleFileSelect}
+              className="text-sm text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+            />
+            <button
+              type="button"
+              onClick={handleUploadImage}
+              disabled={uploading}
+              className="px-3 py-1 rounded bg-green-600 text-white text-sm hover:bg-green-700 disabled:opacity-70 whitespace-nowrap"
+            >
+              {uploading ? "Uploading..." : "⬆ Upload Image"}
+            </button>
+          </div>
+
+          {/* Preview: show local preview (before upload) or the saved URL */}
+          {(form.imagePreview || form.image) && (
+            <div className="flex items-center gap-3 mb-2">
+              <img
+                src={form.imagePreview || form.image}
+                alt="Preview"
+                className="w-16 h-16 object-cover rounded border"
+              />
+              {form.image && !form.imagePreview && (
+                <span className="text-xs text-green-600 font-medium">
+                  ✓ Uploaded successfully
+                </span>
+              )}
+              {form.imagePreview && (
+                <span className="text-xs text-yellow-600">
+                  Preview — click "Upload Image" to save
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Option 2: paste a URL directly */}
+          <div>
+            <p className="text-xs text-gray-500 mb-1">
+              Or paste an image URL directly:
+            </p>
+            <input
+              name="image"
+              value={form.image}
+              onChange={handleChange}
+              placeholder="https://example.com/image.jpg"
+              className="border rounded p-2 w-full text-sm"
+            />
+          </div>
+        </div>
         <textarea
           name="description"
           value={form.description}

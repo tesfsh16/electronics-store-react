@@ -132,6 +132,26 @@ export function fetchAdminStats() {
   return request("/api/admin/stats");
 }
 
+// ─── Image Upload ─────────────────────────────────────────────────────────────
+
+// uploadImage sends the file as multipart/form-data (not JSON)
+// That is why we do NOT set Content-Type here — the browser sets it automatically
+// with the correct boundary when using FormData
+export function uploadImage(file) {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  return fetch(`${BASE_URL}/api/upload`, {
+    method: "POST",
+    headers: { ...authHeader() },
+    body: formData,
+  }).then(async (res) => {
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Upload failed");
+    return data;
+  });
+}
+
 // ─── Payments ─────────────────────────────────────────────────────────────────
 
 export function initializeChapaPayment(orderId) {
