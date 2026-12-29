@@ -14,6 +14,7 @@ const orderRoutes = require("./routes/order.routes");
 const paymentRoutes = require("./routes/payment.routes");
 const adminRoutes = require("./routes/admin.routes");
 const uploadRoutes = require("./routes/upload.routes");
+const aiRoutes = require("./routes/ai.routes");
 
 // Connect to MongoDB
 connectDB();
@@ -115,6 +116,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/ai", aiRoutes);
 
 // ─── Error Handlers ───────────────────────────────────────────────────────────
 

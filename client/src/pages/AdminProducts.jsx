@@ -5,6 +5,7 @@ import {
   updateProduct,
   deleteProduct,
   uploadImage,
+  aiDescribe,
 } from "../api";
 
 const emptyForm = {
@@ -25,6 +26,7 @@ function AdminProducts() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [generatingDesc, setGeneratingDesc] = useState(false);
   const fileInputRef = useRef(null);
 
   // Load products from our backend on page open
@@ -90,8 +92,28 @@ function AdminProducts() {
     reader.readAsDataURL(file);
   };
 
-  const handleUploadImage = async () => {
-    const file = fileInputRef.current?.files?.[0];
+  const handleGenerateDescription = async () => {
+    // Use the product name and category as the specs input
+    const specs = `${form.name} ${form.category} ${form.description}`.trim();
+    if (!specs) {
+      setError("Enter a product name first so the AI has something to work with.");
+      return;
+    }
+
+    setGeneratingDesc(true);
+    setError("");
+
+    try {
+      const data = await aiDescribe(specs);
+      setForm((prev) => ({ ...prev, description: data.description }));
+    } catch (err) {
+      setError(err.message || "Could not generate description.");
+    } finally {
+      setGeneratingDesc(false);
+    }
+  };
+
+  const handleUploadImage = async () => {    const file = fileInputRef.current?.files?.[0];
     if (!file) {
       setError("Please select an image file first.");
       return;
@@ -272,14 +294,24 @@ function AdminProducts() {
             />
           </div>
         </div>
-        <textarea
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          placeholder="Description"
-          rows={3}
-          className="border rounded p-2 md:col-span-2"
-        />
+        <div className="md:col-span-2">
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            placeholder="Description"
+            rows={3}
+            className="border rounded p-2 w-full"
+          />
+          <button
+            type="button"
+            onClick={handleGenerateDescription}
+            disabled={generatingDesc}
+            className="mt-1 text-sm px-3 py-1 rounded bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-70"
+          >
+            {generatingDesc ? "Generating..." : "✨ Generate with AI"}
+          </button>
+        </div>
 
         {error && (
           <p className="text-red-500 text-sm md:col-span-2">{error}</p>

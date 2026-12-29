@@ -160,3 +160,40 @@ export function initializeChapaPayment(orderId) {
     body: JSON.stringify({ orderId }),
   });
 }
+
+// ─── AI ───────────────────────────────────────────────────────────────────────
+
+/*
+  sendChatMessage sends the user's message and the full conversation
+  history to our backend, which forwards it to Gemini.
+
+  history is an array of { role: "user" | "model", text: "..." }
+  This lets the AI remember earlier messages in the same conversation.
+*/
+export function sendChatMessage(message, history = []) {
+  return request("/api/ai/chat", {
+    method: "POST",
+    body: JSON.stringify({ message, history }),
+  });
+}
+
+export function aiSearch(query) {
+  return request("/api/ai/search", {
+    method: "POST",
+    body: JSON.stringify({ query }),
+  });
+}
+
+export function aiRecommend(productName, category) {
+  return request("/api/ai/recommend", {
+    method: "POST",
+    body: JSON.stringify({ productName, category }),
+  });
+}
+
+export function aiDescribe(specs) {
+  return request("/api/ai/describe", {
+    method: "POST",
+    body: JSON.stringify({ specs }),
+  });
+}
