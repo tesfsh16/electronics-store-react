@@ -51,7 +51,7 @@ When recommending products:
 */
 function getModel() {
   return genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-3.5-flash-lite",
     systemInstruction: SYSTEM_PROMPT,
   });
 }

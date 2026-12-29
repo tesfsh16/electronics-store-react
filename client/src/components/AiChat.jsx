@@ -75,7 +75,7 @@ function AiChat() {
         ...prev,
         {
           role: "model",
-          text: "Sorry, I could not process your request right now. Please try again.",
+          text: `Error: ${err.message || "Could not process your request right now. Please try again."}`,
         },
       ]);
     } finally {
