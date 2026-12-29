@@ -21,6 +21,15 @@ router.post("/register", async (req, res) => {
     return res.status(400).json({ message: "All fields are required" });
   }
 
+  // Make sure all fields are plain strings, not objects
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    typeof password !== "string"
+  ) {
+    return res.status(400).json({ message: "Invalid input format" });
+  }
+
   // Email format check
   const emailRegex = /^\S+@\S+\.\S+$/;
   if (!emailRegex.test(email)) {
@@ -55,6 +64,14 @@ router.post("/login", async (req, res) => {
 
   if (!email || !password) {
     return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  // Make sure email and password are plain strings, not objects.
+  // This is a second layer of protection against NoSQL injection like:
+  // { "email": { "$gt": "" } } which mongoSanitize already blocks,
+  // but defense in depth means we check here too.
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Invalid input format" });
   }
 
   // .select("+password") is needed because we set select:false in the model
